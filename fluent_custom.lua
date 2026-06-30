@@ -95,14 +95,26 @@ if Fluent and Fluent.Elements then
         setmetatable(MockTab, {
             __index = function(_, key)
                 return function(_, ...)
+                    local childrenBefore = {}
+                    for _, child in ipairs(Tab.Container:GetChildren()) do
+                        childrenBefore[child] = true
+                    end
+                    
                     local element = Tab[key](Tab, ...)
-                    if element and element.Frame then
-                        element.Frame.Parent = ContentContainer
-                        UpdateSize()
-                    elseif element and element.Root then
-                        element.Root.Parent = ContentContainer
+                    
+                    local newChild = nil
+                    for _, child in ipairs(Tab.Container:GetChildren()) do
+                        if not childrenBefore[child] then
+                            newChild = child
+                            break
+                        end
+                    end
+                    
+                    if newChild then
+                        newChild.Parent = ContentContainer
                         UpdateSize()
                     end
+                    
                     return element
                 end
             end
