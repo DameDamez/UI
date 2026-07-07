@@ -122,5 +122,112 @@ if Fluent and Fluent.Elements then
         
         return MockTab
     end
+    
+    Fluent.Elements.AddAuctionItem = function(Tab, Options)
+        local Frame = Instance.new("Frame")
+        Frame.Size = UDim2.new(1, 0, 0, 36)
+        Frame.BackgroundTransparency = 1
+        Frame.Parent = Tab.Container
+        
+        local Label = Instance.new("TextLabel")
+        Label.Size = UDim2.new(0.4, -10, 1, 0)
+        Label.Position = UDim2.new(0, 10, 0, 0)
+        Label.BackgroundTransparency = 1
+        Label.Text = Options.Title or "Item"
+        Label.TextColor3 = Color3.fromRGB(240, 240, 240)
+        Label.Font = Enum.Font.GothamMedium
+        Label.TextSize = 13
+        Label.TextXAlignment = Enum.TextXAlignment.Left
+        Label.Parent = Frame
+        
+        local PriceInput = Instance.new("TextBox")
+        PriceInput.Size = UDim2.new(0.3, -5, 0, 30)
+        PriceInput.Position = UDim2.new(0.4, 0, 0.5, -15)
+        PriceInput.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+        PriceInput.Text = Options.Price or ""
+        PriceInput.PlaceholderText = "Price"
+        PriceInput.TextColor3 = Color3.fromRGB(255, 215, 0)
+        PriceInput.Font = Enum.Font.Gotham
+        PriceInput.TextSize = 13
+        PriceInput.Parent = Frame
+        
+        local pCorner = Instance.new("UICorner")
+        pCorner.CornerRadius = UDim.new(0, 4)
+        pCorner.Parent = PriceInput
+
+        local pStroke = Instance.new("UIStroke")
+        pStroke.Color = Color3.fromRGB(60, 60, 60)
+        pStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        pStroke.Parent = PriceInput
+
+        local TimeInput = Instance.new("TextBox")
+        TimeInput.Size = UDim2.new(0.3, -5, 0, 30)
+        TimeInput.Position = UDim2.new(0.7, 0, 0.5, -15)
+        TimeInput.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+        TimeInput.Text = Options.Time or ""
+        TimeInput.PlaceholderText = "Time (s)"
+        TimeInput.TextColor3 = Color3.fromRGB(100, 200, 255)
+        TimeInput.Font = Enum.Font.Gotham
+        TimeInput.TextSize = 13
+        TimeInput.Parent = Frame
+
+        local tCorner = Instance.new("UICorner")
+        tCorner.CornerRadius = UDim.new(0, 4)
+        tCorner.Parent = TimeInput
+
+        local tStroke = Instance.new("UIStroke")
+        tStroke.Color = Color3.fromRGB(60, 60, 60)
+        tStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        tStroke.Parent = TimeInput
+
+        PriceInput.FocusLost:Connect(function()
+            local val = PriceInput.Text
+            if val == "" then
+                if Options.OnPriceChanged then Options.OnPriceChanged(nil) end
+                return
+            end
+            local numStr, suffix = string.match(val, "([%d%.]+)([kKmMbB]?)")
+            if numStr then
+                local num = tonumber(numStr)
+                if num then
+                    local s = string.upper(suffix)
+                    if s == "K" then num = num * 1000
+                    elseif s == "M" then num = num * 1000000 
+                    elseif s == "B" then num = num * 1000000000 end
+                    
+                    if num >= 1000000000 then PriceInput.Text = string.format("%.2fB", num / 1000000000)
+                    elseif num >= 1000000 then PriceInput.Text = string.format("%.2fM", num / 1000000)
+                    elseif num >= 1000 then PriceInput.Text = string.format("%.1fK", num / 1000)
+                    else PriceInput.Text = tostring(num) end
+                    
+                    if Options.OnPriceChanged then Options.OnPriceChanged(num) end
+                else
+                    PriceInput.Text = ""
+                    if Options.OnPriceChanged then Options.OnPriceChanged(nil) end
+                end
+            else
+                PriceInput.Text = ""
+                if Options.OnPriceChanged then Options.OnPriceChanged(nil) end
+            end
+        end)
+
+        TimeInput.FocusLost:Connect(function()
+            local val = TimeInput.Text
+            if val == "" then
+                if Options.OnTimeChanged then Options.OnTimeChanged(nil) end
+                return
+            end
+            local num = tonumber(val)
+            if num then
+                TimeInput.Text = tostring(num)
+                if Options.OnTimeChanged then Options.OnTimeChanged(num) end
+            else
+                TimeInput.Text = ""
+                if Options.OnTimeChanged then Options.OnTimeChanged(nil) end
+            end
+        end)
+
+        return { Frame = Frame, PriceInput = PriceInput, TimeInput = TimeInput }
+    end
 end
 return Fluent
