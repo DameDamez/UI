@@ -146,7 +146,16 @@ if Fluent and Fluent.Elements then
         PriceInput.Size = UDim2.new(0.3, -5, 0, 30)
         PriceInput.Position = UDim2.new(0.4, 0, 0.5, -15)
         PriceInput.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-        PriceInput.Text = Options.Price or ""
+        
+        local initialPrice = Options.Price or ""
+        if type(initialPrice) == "number" or tonumber(initialPrice) then
+            local num = tonumber(initialPrice)
+            if num >= 1000000000 then initialPrice = string.format("%.2fB", num / 1000000000)
+            elseif num >= 1000000 then initialPrice = string.format("%.2fM", num / 1000000)
+            elseif num >= 1000 then initialPrice = string.format("%.1fK", num / 1000)
+            else initialPrice = tostring(num) end
+        end
+        PriceInput.Text = initialPrice
         PriceInput.PlaceholderText = "Price"
         PriceInput.TextColor3 = Color3.fromRGB(255, 215, 0)
         PriceInput.Font = Enum.Font.Gotham
