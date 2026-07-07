@@ -20,6 +20,7 @@ if Fluent and Fluent.Elements then
         FolderFrame.Size = UDim2.new(1, 0, 0, 32)
         FolderFrame.BackgroundTransparency = 1
         FolderFrame.ClipsDescendants = true
+        FolderFrame.LayoutOrder = #Tab.Container:GetChildren() + 1
         FolderFrame.Parent = Tab.Container
         
         local Header = Instance.new("TextButton")
@@ -127,6 +128,7 @@ if Fluent and Fluent.Elements then
         local Frame = Instance.new("Frame")
         Frame.Size = UDim2.new(1, 0, 0, 36)
         Frame.BackgroundTransparency = 1
+        Frame.LayoutOrder = #Tab.Container:GetChildren() + 1
         Frame.Parent = Tab.Container
         
         local Label = Instance.new("TextLabel")
